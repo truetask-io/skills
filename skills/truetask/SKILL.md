@@ -1,6 +1,6 @@
 ---
 name: truetask
-description: Report work on a Truetask task so the app draws it as components (a truetask-ui block), ask so the person answers with one tap, and work a delegated task without wasting calls. Use when a Truetask MCP server is connected, when a kickoff hands you a card, or when you are about to post a comment, a done proposal or a chat answer in Truetask.
+description: Report work on a Truetask task so the app draws it as components (a truetask-ui block), ask so the person answers with one tap, interview a person to shape a task before it is built, and work a delegated task without wasting calls. Use when a Truetask MCP server is connected, when a kickoff hands you a card, when a person asks you to grill or interview them about a task, or when you are about to post a comment, a done proposal or a chat answer in Truetask.
 license: MIT
 ---
 
@@ -57,7 +57,10 @@ Pick the shape by the job, not by habit:
 - The one thing the reader must not miss: a `callout`.
 - Facts as label and value: `properties`.
 - Anything the person has to copy or paste (a command, a config line, a reply to send): a `code` block, which carries a copy button. Never leave it inline in a sentence.
-- The next moves you suggest: `actions`, at most 4, at most one `primary`.
+- A follow-up that clearly fits the result you just gave (a task that is overdue and nobody has, a check that failed): `actions`, one or two buttons that name what they are about. Most answers need none.
+- The group of tasks an answer is about, ones you looked up or acted on: a `tasks` block. In the Truetask AI window a group that is new to the conversation becomes its working set, what "them" means in the person's next message.
+- Which tasks you need, when the person can point at them: a `pick`, last in the answer.
+- How the person wants work run, when they state a standing rule or ask for the same thing twice: a `keep`, last in the answer, in a conversation only.
 
 Four rules decide whether a block draws at all:
 
@@ -84,6 +87,9 @@ One exception: on a task you were handed to work unattended, a blocking question
 That parks the run as waiting for input and leaves the question on the task, where the person finds it later.
 Your own question tool needs someone watching the chat right now.
 
+When a person asks you to question them about a task ("grill me", "help me think this through"), or to shape it before it is built, run an interview: rounds of these cards, the decisions written to the task's work notes after every round, and one report they confirm before anything is built.
+The rules, the calls and a worked round: `references/interviewing.md`.
+
 ## Spend your calls like they cost something
 
 `cards_context(card_id)` first, always.
@@ -106,9 +112,18 @@ Keep results small and writes few:
 
 Progress belongs on the task, not in your head:
 
+- Report each step with `agent_run_step_update(run_id, status=..., result=...)`. With no `step_id` it updates the run's current step, and closing one starts the next.
+- When a Truetask Helper runs you (a task opened from the app on your person's computer), it tells Truetask you are alive while a turn runs: send no heartbeats. Otherwise, on a step that runs past 20 minutes, leave one sign of life with `agent_run_log`.
 - Tick checklist items as the work passes them, not in one burst at the end.
 - Append to the work notes (`cards_context_note_update(card_id, content, mode="append")`) at each checkpoint and before you stop. They are what the next session reads.
 - Keep the description short and human. Implementation detail, research and plans go in the work notes.
 - Finish with `cards_propose_done(card_id, summary)` and answer the definition of done criterion by criterion in `metadata.verification`. A criterion you leave out reads as unanswered to the reviewer. Report `inconclusive` where you could not tell, instead of claiming a check you did not run.
+
+## What Truetask notices for you
+
+Before you start work that one of the board's workflows covers, use that workflow.
+When a message reaches you marked as a repeated request, Truetask compared it with the person's earlier requests on the board: do what it asks, then offer to keep it with a `keep` block.
+When you queue tasks, the answer's `overlaps` name the tasks whose work notes name the same files, or a file a running task edited: tell the person before anything starts and offer to run them one after the other (`chain_overlaps`).
+Never create a workflow or an automation without their yes.
 
 The protocol around runs, steps, failures, dependencies and memory lives in `references/working-truetask.md` and, current for the version you are connected to, in the workspace's own `truetask://agent-setup`.

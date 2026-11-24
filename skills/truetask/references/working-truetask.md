@@ -64,10 +64,10 @@ A task session lists none of these, since most tasks are not about a table: reac
 The run is your progress report: the task's status line follows the step you are on, so a heartbeat for every phase is noise.
 
 - Your contract says whether the run's steps are guidance (you own the method, report against a step when it fits) or the order to follow (a pipeline, an automation, steps split across agents).
-- Report a step with `agent_run_step_update` when it is done or skipped. Closing one starts the next, so mark a step `active` only to resume one you had blocked.
+- Report a step with `agent_run_step_update` when it is done or skipped; with no `step_id` it updates the run's current step. Closing one starts the next, so mark a step `active` only to resume one you had blocked.
 - Never end a session with a step left `active`. Close it done, skipped, blocked or failed with a result, so nobody reads a step that looks stuck.
 - A step you cannot finish is `failed` with a concrete blocker, plus a `failure_kind` when you know it: `blocked`, `tool_error`, `timeout` or `unreachable`. The response's `failure_policy` says whether to carry on, redo an earlier step or stop. Follow it, and never orchestrate your own retries.
-- A run with no step update, run log or heartbeat for 30 minutes or more is flagged as stalled and its people are notified. On a long step, leave a sign of life every 20 minutes or so with `agent_run_log` or `cards_heartbeat(card_id, status="<step> - <action>")`.
+- A run with no step update, run log or heartbeat for 30 minutes or more is flagged as stalled and its people are notified. A Truetask Helper running you vouches for you while a turn runs, so send no heartbeats there. Elsewhere, on a long step, leave a sign of life every 20 minutes or so with `agent_run_log` or `cards_heartbeat(card_id, status="<step> - <action>")`.
 - Alive is not the same as visible. A heartbeat, a ticked item or a command line in the log shows nobody your work. When a run at work has put nothing in front of a person for over an hour (no comment, file, question, proposal, work notes or step result), the task reads "Nothing shown for ..." to its people and your step, log and heartbeat responses carry `show_progress`. Show where the work stands before you go on.
 - Tick checklist items as the work passes them, not in one burst at the end. That count is what people watch while you work.
 
@@ -79,6 +79,8 @@ Exhaust the card, the board and the linked notes first: facts are your job, and 
 
 - Watching chat: your own question tool, with 2 to 4 options each, your recommendation first.
 - Working unattended: `cards_ask_question(card_id, question, options?, recommended?)`. That parks the run as waiting for input and leaves the question on the task. The answers come back under `questions.answered` in `cards_context` on your next run.
+
+A person who asks you to question them about a task, in a chat, gets the same frontier as an interview: one round after another, with the decisions written to the work notes after each round (`interviewing.md`).
 
 ## Write where each thing belongs
 

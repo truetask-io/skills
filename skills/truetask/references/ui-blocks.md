@@ -260,6 +260,8 @@ People in the workspace, with their pictures.
 Tasks as rows that open the task.
 `task` is the task's key (`DEVE-42`) or id, and nothing else: the app draws the live title and state, so never write a title here.
 A task the reader cannot see draws as a quiet unavailable row.
+In the Truetask AI window the tasks an answer lists in a `tasks` block, or links, become the conversation's working set (what "them" means in the person's next message) when one of them is new to it.
+So list the group an answer is about, the tasks you looked up or acted on, in a `tasks` block.
 
 ```truetask-ui
 {"type": "tasks", "items": [{"task": "DEVE-42", "note": "Lands once the review is in."}]}
@@ -332,6 +334,7 @@ Nothing else loads: no outside address, no data URL.
 
 The next moves, as buttons.
 At most 4, at most one `primary`.
+Under an answer in a conversation, one or two, and only when a follow-up clearly fits the result in it; most answers end without any.
 
 - `reply` sends those words as the person's next message. A bare label does this with the label itself.
 - `href` takes a Truetask chip link (`#/tt-card/...`, `#/tt-note/...`, `#/tt-board/...`) or a web page.
@@ -339,6 +342,34 @@ At most 4, at most one `primary`.
 
 ```truetask-ui
 {"type": "actions", "items": [{"label": "Land it", "reply": "Land the change on main", "primary": true}, {"label": "Open the task", "href": "#/tt-card/c4n8v2b6m1q9r5s/b3x7h1k5p9t2w6y"}, {"label": "Copy the install command", "copy": "npx skills add truetask-io/skills"}]}
+```
+
+## pick
+
+`{prompt*}`
+
+Asks which tasks, without making the person type their names.
+In the Truetask AI window they point instead: they drop tasks on the chat, or tap the ones selected or open on their screen.
+Those tasks arrive attached to their next message, so put the block last and end your turn there.
+Anywhere tasks cannot be pointed at, the block reads as its question.
+
+```truetask-ui
+{"type": "pick", "prompt": "Which tasks is this report for?"}
+```
+
+## keep
+
+`{text*, cue, kind: rule|brief, name}`
+
+Offers to keep how the person wants work run, so every agent working for them follows it later.
+Offer one when they state a standing rule ("always", "from now on"), correct how you ran something, or Truetask marks their message as a repeated request.
+`text` is the rule in one sentence, in their words and language, and `cue` is 3 to 6 words a later request about it will contain.
+A request they repeat is a brief: add `"kind": "brief"` and a `name` of 2 to 4 words, and make `text` the request without what changes each time.
+Only their tap keeps it, so put it last and offer one per answer.
+Never offer one on a task you were handed to work, for a one-off, or for a note you were already given.
+
+```truetask-ui
+{"type": "keep", "text": "UI tasks go to Fable, the rest to Opus.", "cue": "ui task model agent"}
 ```
 
 ## Links inside a block
