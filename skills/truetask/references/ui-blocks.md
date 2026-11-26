@@ -42,6 +42,7 @@ Never invent a field because it would read well: if the catalog has no place for
 | Columns | 2 or 3 |
 | Actions | 4, at most one `primary` |
 | Badges, people, tasks | 20 |
+| Watches | 10 |
 | Code | 4,000 characters |
 
 ## Status words
@@ -344,6 +345,15 @@ Under an answer in a conversation, one or two, and only when a follow-up clearly
 {"type": "actions", "items": [{"label": "Land it", "reply": "Land the change on main", "primary": true}, {"label": "Open the task", "href": "#/tt-card/c4n8v2b6m1q9r5s/b3x7h1k5p9t2w6y"}, {"label": "Copy the install command", "copy": "npx skills add truetask-io/skills"}]}
 ```
 
+One link asks for a folder on the person's computer, in place of paths you guessed for them to choose from: `"href": "#/tt-folder"`.
+It works when you run on that computer through Truetask Helper, in a chat with the person: the button opens a folder picker there, and the folder they take arrives as their next message, as its full path.
+So ask in one sentence, put the button last and end your turn there.
+Anywhere else (Truetask AI, an agent connected only through the API or MCP, a comment, a task run nobody is watching) the button is not drawn, so do not ask this way there.
+
+```truetask-ui
+{"type": "actions", "items": [{"label": "Choose the folder", "href": "#/tt-folder", "primary": true}]}
+```
+
 ## pick
 
 `{prompt*}`
@@ -359,7 +369,7 @@ Anywhere tasks cannot be pointed at, the block reads as its question.
 
 ## keep
 
-`{text*, cue, kind: rule|brief, name}`
+`{text*, cue, kind: rule|brief, name}` or `{goal*}`
 
 Offers to keep how the person wants work run, so every agent working for them follows it later.
 Offer one when they state a standing rule ("always", "from now on"), correct how you ran something, or Truetask marks their message as a repeated request.
@@ -370,6 +380,41 @@ Never offer one on a task you were handed to work, for a one-off, or for a note 
 
 ```truetask-ui
 {"type": "keep", "text": "UI tasks go to Fable, the rest to Opus.", "cue": "ui task model agent"}
+```
+
+`{goal*}` instead of `text` offers to save a goal the person said: something they, or the business, want to reach in the coming weeks or months, that is not saved yet.
+`goal` is one line of at most 140 characters, in their words and language.
+Their tap saves it as their own goal, private to them and their agents, or, for an owner or an admin, as one of the workspace's.
+Never save a goal yourself and never say it is saved.
+
+```truetask-ui
+{"type": "keep", "goal": "Land three hospital projects by the end of next year"}
+```
+
+## profile
+
+`{fields*: [name|kind|industry|team_size|stage|goals|tools|hours], guess: {field: value}, text}`
+
+Asks the person for facts the workspace profile does not hold yet, and their tap saves them.
+Use it only when they asked to fill the profile in, or Truetask handed you an ask with the block to end on, and put it last.
+`guess` holds your best guess for a field only where what you know of the workspace supports one; leave out a field you would be inventing.
+Never write those fields yourself after asking, and never ask about them in prose.
+
+```truetask-ui
+{"type": "profile", "fields": ["industry", "team_size"], "guess": {"industry": "Architecture", "team_size": "2-10"}, "text": "Two facts would make my help fit this studio."}
+```
+
+## watches
+
+`{items*: [{watch*, name}]}`
+
+The person's watches, each as a card: what it reads, when it is checked, what the last check found and when the next one is, with buttons to edit and delete it.
+`watch` is the watch's id, from `watches_create` or `watches_list`, and nothing else: the app draws the rest from the record, live.
+`name` shows only where the reader cannot see that watch, since a watch is one person's own.
+End an answer that made, changed or listed watches with one, and keep your words to a sentence or two: never list watches as prose or a table, and never repeat what the card shows.
+
+```truetask-ui
+{"type": "watches", "items": [{"watch": "6v9z5s0jihy4z8r", "name": "Electric vehicles"}]}
 ```
 
 ## Links inside a block
